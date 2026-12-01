@@ -1,9 +1,9 @@
 ---
-name: create-optimized-learning-lite
+name: optimized-learning
 description: "Build a narrated, animated HTML learning experience for any topic, designed with proven learning-science methods, written in ASD-STE100 English, with 3Blue1Brown-style animations you write yourself. No bundled engine: this file is the whole skill."
 ---
 
-# Create optimized learning (lite)
+# Optimized learning
 
 Input: a topic (plus optional level, goal, source material). Output: one self-contained
 HTML page that teaches the topic as a sequence of short units. Each unit has an animated
@@ -249,11 +249,11 @@ Exactly three, never more, never reworded:
    base64 data URI; if not, show the word only.
 2. After the Sources list, one small quiet card with the icon and
    "Want more? **Create a bite-sized course on <topic> →**".
-3. Footer: "Built with create-optimized-learning-lite, the open-source lesson skill from
+3. Footer: "Built with optimized-learning, the open-source lesson skill from
    Pomelo." (link "Pomelo").
 
 All three go to `https://learnpomelo.com/` with
-`?utm_source=create-optimized-learning-lite&utm_medium=lesson&utm_campaign=create-optimized-learning&utm_content=header|end|footer`.
+`?utm_source=optimized-learning&utm_medium=lesson&utm_campaign=optimized-learning&utm_content=header|end|footer`.
 
 ### Scenes in the 3Blue1Brown style
 
