@@ -42,15 +42,16 @@ Other ways to install are under [Install by hand](#install-by-hand).
 
 ---
 
-You know the moment. A kid asks why the sky is blue. You say "it reflects the ocean,"
-because that is what someone told you. It is wrong, and now two people believe it.
+You know the moment. A kid asks if light is a wave or a particle. You say "a wave, like
+sound," because that is what someone told you. It is half the story, and now two people
+believe it.
 
 This skill is the patient teacher you wish had been there. Give it a topic, and it builds
 a short, narrated lesson that makes you predict, lets the wrong idea fail in front of you,
 then shows the real reason, drawn stroke by stroke.
 
 <p align="center">
-  <img src="media/comic.png" width="880" alt="Comic, Why is the sky blue. Panel 1, 9:02 PM bedtime: the kid asks Why is the sky blue, and a voice from off-panel says Uh, it reflects the ocean. Panel 2, Unit 4, predict: Chalk, a stick of chalk with a deadpan face, points at a chalkboard with a desert and a question mark and asks Over a desert, far from the sea, what color is the sky. Panel 3, Unit 3, the reveal: the board shows a 1 over lambda to the fourth curve and blue is about 6 times red, and the kid says Whoa. Panel 4, 7:40 AM, next morning: the kid tells a sleepy founder with a mug: Not the ocean. Air scatters blue about 6 times more than red. The desert sky is blue too. The founder says huh.">
+  <img src="media/comic.png" width="880" alt="Comic, Is light a wave or a particle. Panel 1, 9:02 PM bedtime: the kid asks Is light a wave or a particle, and a voice from off-panel says Uh, a wave? Like sound? Panel 2, Unit 4, predict: Chalk, a stick of chalk with a deadpan face, points at a chalkboard with a light source, two slits and a screen with a few dots and a question mark, and asks One photon at a time: do the stripes go away? Panel 3, Unit 4, the reveal: the board shows many single dots that form stripes, labeled one dot per photon, Taylor, 1909, and the kid says Whoa. Panel 4, 7:40 AM, next morning: the kid tells a sleepy founder with a mug: Both, sort of! Each photon lands as one dot, but the dots make wave stripes. The founder says huh.">
 </p>
 
 ## See it
