@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Patrick+Hand&family=JetBrains+Mono:wght@400;700;800&family=STIX+Two+Text:ital@0;1&display=block" rel="stylesheet"><script src="art.js"></script>
+<style>:root{--paper:#fbf6ea}html,body{margin:0}body{width:1760px;height:700px;background:#fbf6ea;color:#111}</style>
+<body><svg id=s width="1760" height="700" viewBox="0 0 1760 700"></svg>
+<script>
+const W=410,H=560,Y=110,X=[30,460,890,1320];
+const panel=(i,body)=>`<clipPath id="c${i}"><rect x="${X[i]}" y="${Y}" width="${W}" height="${H}"/></clipPath><g clip-path="url(#c${i})"><rect x="${X[i]}" y="${Y}" width="${W}" height="${H}" fill="${i%2?'#f3e9d3':'#fbf6ea'}"/>${body}</g><rect x="${X[i]}" y="${Y}" width="${W}" height="${H}" fill="none" stroke="#111" stroke-width="9"/>`;
+const at=(x,y,sc,svg)=>`<g transform="translate(${x} ${y}) scale(${sc})">${svg}</g>`;
+const chalkText=(x,y,t,size=24,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-family="'Patrick Hand'" font-size="${size}" fill="#f4efe2" stroke="none">${t}</text>`;
+let s='<defs>'+INK_FILTER+'</defs>';
+s+=`<text x="30" y="72" font-family="Bangers" font-size="58" letter-spacing="2" fill="#111">WHY IS THE SKY BLUE?</text><text x="1730" y="72" text-anchor="end" font-family="'Patrick Hand'" font-size="30" fill="#555">a create-optimized-learning story in four panels</text>`;
+
+// 1: the question, and a wrong answer from off-panel
+s+=panel(0, caption(X[0]+14,Y+14,'9:02 PM, BEDTIME',212)+
+  at(X[0]+30,Y+250,0.5,kid({eyes:'up',mouth:'oh'}))+
+  `<g filter="url(#ink)"><path d="M${X[0]-10} ${Y+500} C${X[0]+120} ${Y+470} ${X[0]+300} ${Y+470} ${X[0]+420} ${Y+500} L${X[0]+420} ${Y+570} L${X[0]-10} ${Y+570} Z" fill="#fbf6ea" stroke="#111" stroke-width="9"/><path d="M${X[0]+60} ${Y+520} L${X[0]+110} ${Y+540} M${X[0]+200} ${Y+515} L${X[0]+250} ${Y+535}" stroke="#111" stroke-width="5"/></g>`+
+  bubble(X[0]+20,Y+66,250,80,X[0]+150,Y+250,['Why is the sky blue?'],27)+
+  bubble(X[0]+150,Y+170,250,92,X[0]+420,Y+250,['Uh... it reflects','the ocean?'],25));
+
+// 2: the lesson makes the wrong idea visible: predict first
+s+=panel(1, caption(X[1]+14,Y+14,'UNIT 4: PREDICT',198)+
+  board(X[1]+190,Y+170,200,160,
+    `<path d="M${X[1]+200} ${Y+310} Q${X[1]+250} ${Y+258} ${X[1]+300} ${Y+310} Q${X[1]+340} ${Y+268} ${X[1]+382} ${Y+310}" stroke-width="5"/>`+
+    `<path d="M${X[1]+204} ${Y+186} L${X[1]+376} ${Y+186} L${X[1]+376} ${Y+252} L${X[1]+204} ${Y+252} Z" stroke-width="3" stroke-dasharray="8 8"/>`+
+    chalkText(X[1]+290,Y+234,'?',46))+
+  at(X[1]+6,Y+300,0.82,chalk({pointer:true}))+
+  at(X[1]+230,Y+330,0.38,kid({eyes:'side',mouth:'flat'}))+
+  bubble(X[1]+16,Y+62,378,80,X[1]+110,Y+300,['Over a desert, far from the sea:','what color is the sky?'],23));
+
+// 3: the reveal: short waves scatter far more
+s+=panel(2, caption(X[2]+14,Y+14,'UNIT 3: THE REVEAL',232)+
+  board(X[2]+30,Y+72,350,200,
+    `<path d="M${X[2]+60} ${Y+92} L${X[2]+60} ${Y+246} L${X[2]+360} ${Y+246}" stroke-width="4"/>`+
+    `<path d="M${X[2]+66} ${Y+100} C${X[2]+110} ${Y+200} ${X[2]+190} ${Y+232} ${X[2]+352} ${Y+238}" stroke="#7fd0e6" stroke-width="6"/>`+
+    `<circle cx="${X[2]+102}" cy="${Y+170}" r="7" fill="#7fd0e6" stroke="none"/><circle cx="${X[2]+352}" cy="${Y+238}" r="7" fill="#f0645a" stroke="none"/>`+
+    chalkText(X[2]+260,Y+130,'1 / λ⁴',34)+chalkText(X[2]+250,Y+178,'blue ≈ 6× red',26))+
+  at(X[2]+190,Y+300,0.46,kid({eyes:'wide',mouth:'oh'}))+
+  at(X[2]+0,Y+330,0.72,chalk({mouth:'smile'}))+
+  bubble(X[2]+250,Y+282,140,64,X[2]+300,Y+340,['WHOA.'],30));
+
+// 4: next morning: the kid tells the founder what she learned
+s+=panel(3, caption(X[3]+14,Y+14,'7:40 AM, NEXT MORNING',262)+
+  at(X[3]-120,Y+250,0.52,founder({mouth:'oh',eyes:'side',mug:true}))+
+  at(X[3]+190,Y+300,0.42,kid({eyes:'happy',mouth:'talk'}))+
+  bubble(X[3]+20,Y+64,378,118,X[3]+320,Y+350,['Not the ocean. Air scatters','blue about 6× more than red.','The desert sky is blue too.'],23)+
+  bubble(X[3]+30,Y+200,120,62,X[3]+80,Y+290,['...huh.'],26));
+document.getElementById('s').innerHTML=s;
+</script>

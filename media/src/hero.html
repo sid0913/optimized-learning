@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Patrick+Hand&family=JetBrains+Mono:wght@400;700;800&family=STIX+Two+Text:ital@0;1&display=block" rel="stylesheet"><script src="art.js"></script>
+<style>
+:root{--paper:#0b0e12}
+html,body{margin:0}
+body{width:1760px;height:990px;background:#0b0e12;color:#ece6d8;font-family:'JetBrains Mono',monospace;position:relative;overflow:hidden}
+.path{position:absolute;left:44px;top:34px;font-size:18px;color:#7d8794}
+.bg{position:absolute;left:44px;top:80px;width:900px;font-size:15px;line-height:21px;color:#1f262e;white-space:pre-wrap;word-break:break-all}
+.bg s{color:#3a2a2a}
+.screen{position:absolute;left:70px;top:190px;width:800px;border:3px solid #2a323c;border-radius:10px;background:#0a0d11;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.screen img{display:block;width:800px;border-radius:8px 8px 0 0}
+.cap{font-family:'STIX Two Text',serif;font-size:24px;text-align:center;padding:14px 20px 18px;color:#e6eaee;border-top:1px solid #1d242c}
+#mascot{position:absolute;left:790px;top:640px;color:#5cc8e0;--paper:#ece6d8}
+.r{position:absolute;left:970px;top:150px;width:740px}
+.tag{font-size:22px;letter-spacing:4px;color:#aab3bd;font-weight:700}.tag i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#5cc8e0;margin-right:16px;box-shadow:0 0 18px #5cc8e0}
+h1{font-family:Bangers;font-weight:400;font-size:112px;margin:22px 0 0;letter-spacing:3px;line-height:.95}
+h1 b{font-weight:400;color:#5cc8e0;text-shadow:0 0 40px rgba(92,200,224,.45)}
+.sub{font-size:30px;margin-top:26px;line-height:1.35}
+.row{display:flex;gap:44px;margin-top:52px}.row div{font-size:54px;font-weight:800}.row span{display:block;font-size:18px;font-weight:400;color:#97a1ac;margin-top:6px;line-height:1.3}
+.yet{margin-top:56px;font-size:27px;color:#cfd6dd}.yet em{color:#7d8794}
+.foot{position:absolute;left:970px;bottom:56px;font-size:19px;color:#7d8794}
+</style>
+<body>
+<div class=path>~/optimized-learning</div>
+<div class=bg id=bg></div>
+<div class=screen><img src="../frame-hero.png" alt=""><div class=cap>So a photon lands at a point, but the landing places follow a wave pattern.</div></div>
+<svg id=mascot width="210" height="210" viewBox="0 0 300 300"></svg>
+<div class=r>
+ <div class=tag><i></i>NOW TEACHING</div>
+ <h1>optimized<b>-</b><br>learning</h1>
+ <div class=sub>One topic in.<br>One narrated, animated lesson out.</div>
+ <div class=row><div>10<span>steps in<br>every unit</span></div><div>6–12<span>short<br>units</span></div><div>0<span>invented<br>numbers</span></div><div>1<span>recall check<br>per unit</span></div></div>
+ <div class=yet><em>Every "why?" deserves better</em> than "because."</div>
+</div>
+<div class=foot>An agent skill in one file. Learning science · ASD-STE100.</div>
+<script>
+document.getElementById('mascot').innerHTML='<defs>'+INK_FILTER+'</defs>'+chalk({mouth:'smile',pointer:true});
+const why=["why is the sky blue?","because it reflects the ocean","why does ice float?","why do vaccines work?","because I said so","how does a transistor switch?","why is the sunset red?","heavy things fall faster","what is 1/λ⁴ anyway?","why does bread rise?","read chapter 4","how does GPS know where I am?"];
+let t='';for(let i=0;i<60;i++){const l=why[i%why.length];t+=(l.startsWith('why')||l.startsWith('how')||l.startsWith('what')?l:'<s>'+l+'</s>')+'   ';}
+document.getElementById('bg').innerHTML=t.repeat(2);
+</script>

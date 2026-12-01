@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Light: wave or particle?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<script>
+/* Layout mode. Landscape phones get the immersive stage. Inside an iframe that the host sizes to the
+   content height, vh and the landscape media query describe the iframe, not the screen, so fall back to
+   the screen size there. Never size anything from the iframe height. */
+(function(){var d=document.documentElement,f;try{f=window.top!==window.self}catch(e){f=true}
+function m(){var sw=Math.min(screen.width,screen.height),
+  ls=matchMedia("(orientation:landscape) and (max-height:500px)").matches||(f&&sw<=500&&innerWidth>sw&&innerWidth<1100);
+  d.classList.toggle("ls",ls);d.classList.toggle("inframe",f);d.classList.toggle("cmp",ls||innerWidth>=900);
+  d.style.setProperty("--vh",(f?Math.min(innerHeight,sw):innerHeight)+"px")}
+m();addEventListener("resize",m);addEventListener("orientationchange",m)})();
+</script>
+<style>
+:root{--bg:#E3F4F0;--surface:#FFFFFF;--raised:#CBE9E3;--text:#0B3A38;--text2:#33605D;--dim:#466E6A;--line:#BFDDD6;--brand:#0F6B66;--brandwash:#D3EEE8;--okwash:#D5F0DF;--badwash:#FDE6E3;--ok:#1d7a45;--bad:#b3362c;--notewash:#DAECF4;--noteink:#1B5873;--stage:#061817;--gl:max(16px,env(safe-area-inset-left));--gr:max(16px,env(safe-area-inset-right))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#061817;--surface:#0E2726;--raised:#16383A;--text:#E4F4F0;--text2:#A6CCC5;--dim:#7EA7A0;--line:#23403E;--brand:#5ED1C2;--brandwash:#123C39;--okwash:#10301F;--badwash:#3A1715;--ok:#86c06c;--bad:#f0877f;--notewash:#0F2E3A;--noteink:#8CCDE6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#061817;--surface:#0E2726;--raised:#16383A;--text:#E4F4F0;--text2:#A6CCC5;--dim:#7EA7A0;--line:#23403E;--brand:#5ED1C2;--brandwash:#123C39;--okwash:#10301F;--badwash:#3A1715;--ok:#86c06c;--bad:#f0877f;--notewash:#0F2E3A;--noteink:#8CCDE6;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Outfit,system-ui,sans-serif;font-size:16px;line-height:1.5}
+::selection{background:var(--brand);color:var(--surface)}
+a{color:var(--brand);text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1,h2,h3{font-family:Fraunces,Georgia,serif}
+[hidden]{display:none!important}
+
+/* ===== Phone first (under 900px). Nothing here is fixed or sticky: the page may run in an iframe that grows to its content. ===== */
+.wrap{max-width:1240px;margin:0 auto;padding:8px var(--gr) calc(24px + env(safe-area-inset-bottom)) var(--gl)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;margin-bottom:6px}
+h1{font-weight:700;font-size:20px;line-height:1.2;margin:0;text-wrap:balance}
+.sub{display:none;margin:6px 0 0;color:var(--text2)}
+.tools{display:flex;gap:8px;align-items:center}
+.seg{display:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:6px 10px;display:flex;align-items:center}
+.seg button[aria-pressed="true"]{background:var(--brandwash);color:var(--brand)}
+.ibtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--text)}
+.badge{display:flex;align-items:center;gap:6px;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 13px 0 9px;text-decoration:none}
+.badge img{width:24px;height:24px;border-radius:7px}
+.badge span{font-family:Fraunces,serif;font-weight:700;color:var(--brand);font-size:16px;line-height:1}
+/* unit row: [prev] [All units · 2 of 6] [next], unit title under it */
+.uhead{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;grid-template-areas:"p m n" "t t t";gap:0 10px;align-items:center;margin:2px 0 0}
+.ub{grid-area:p;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;transition:background-color .15s,border-color .15s}
+#tNext{grid-area:n}
+.ub:disabled{opacity:.4;cursor:default}
+.pbtn{grid-area:m;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);text-align:left;transition:background-color .15s,border-color .15s}
+.pbtn .lic{flex:none;color:var(--brand)}
+.pbx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+#pbl{font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pbl span{font-weight:400;color:var(--text2);font-variant-numeric:tabular-nums}
+.segs{display:flex;gap:3px}
+.segs i{flex:0 1 16px;height:5px;border-radius:3px;background:var(--line)}
+.segs i.cur{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.segs i.done{background:var(--brand);box-shadow:none}
+.pbtn .chev{flex:none;color:var(--text2);transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.pbtn[aria-expanded="true"]{border-color:var(--brand);background:var(--brandwash)}
+.pbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.pbtn:active,.ub:not(:disabled):active{background:var(--brandwash);border-color:var(--brand)}
+.ucount{display:none}
+
+.cols{display:block}
+.cols>*{min-width:0}
+.index{display:none;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 10px 12px;margin:4px 0 14px}
+body.ix .index{display:block}
+.ixhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 0 6px}
+.ixhead h2{margin:0;font-size:20px}
+.ixsub{margin:0 6px 4px;color:var(--text2);font-size:14px}
+.grp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:14px 6px 2px}
+.row{display:flex;gap:10px;align-items:center;width:100%;min-height:48px;text-align:left;border:0;background:transparent;border-radius:10px;padding:7px 8px}
+.row[aria-current="true"]{background:var(--brandwash);font-weight:600}
+.mk{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-family:"Geist Mono",monospace;background:var(--surface)}
+.row.done .mk{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.prog{margin:10px 8px 0;color:var(--text2);font-size:14px}
+
+h2.ut{grid-area:t;font-size:22px;font-weight:700;line-height:1.2;margin:12px 0 10px;text-wrap:balance}
+h2.ut:focus{outline:none}
+
+/* the player: one dark object, edge to edge */
+.player{margin:0 calc(-1*var(--gr)) 0 calc(-1*var(--gl));background:var(--stage);border-block:1px solid var(--line);color:#E4F4F0;color-scheme:dark}
+.stage{position:relative}
+.screen{position:relative;width:100%;aspect-ratio:16/9;margin:0 auto;overflow:hidden;background:var(--stage);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,24,23,.72)}
+.ov button,.end .go{background:#5ED1C2;color:#061817;border:0;border-radius:999px;min-height:48px;padding:0 24px;font-weight:600;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+.glyph{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(6,24,23,.66);display:grid;place-items:center;color:#E4F4F0;opacity:0;pointer-events:none}
+.glyph.on{animation:glyph .7s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes glyph{0%{opacity:1;transform:scale(.9)}100%{opacity:0;transform:scale(1.15)}}
+.end{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:12px;padding:16px;background:rgba(6,24,23,.62)}
+.end .rp{background:rgba(6,24,23,.5);color:#E4F4F0;border:1px solid rgba(228,244,240,.45);border-radius:999px;min-height:48px;padding:0 20px;font-weight:500;font-size:17px;display:inline-flex;align-items:center;gap:8px}
+.capband{padding:8px var(--gr) 4px var(--gl);font-size:16px;line-height:1.4;color:#E4F4F0;text-wrap:pretty;display:flex;align-items:center}
+.cap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* now-playing controls (Libby style): thick timeline, big transport, small secondary row */
+.ctl{--tk:#5ED1C2;--tb:rgba(228,244,240,.2);--th:#E4F4F0;display:flex;flex-direction:column;padding:4px var(--gr) 12px var(--gl)}
+.scr{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin:0;background:transparent;cursor:pointer}
+.scr::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--tk) var(--p,0%),var(--tb) var(--p,0%))}
+.scr::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-10px;border:0;border-radius:50%;background:var(--th);box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.scr::-moz-range-track{height:8px;border-radius:4px;background:var(--tb)}
+.scr::-moz-range-progress{height:8px;border-radius:4px;background:var(--tk)}
+.scr::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--th);box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.scr:focus-visible{outline:none}
+.scr:focus-visible::-webkit-slider-thumb{outline:2px solid var(--tk);outline-offset:3px}
+.tt{display:flex;justify-content:space-between;margin-top:-6px;font-size:15px;line-height:1.3;font-variant-numeric:tabular-nums;color:#A6CCC5}
+.tr{display:flex;justify-content:center;align-items:center;gap:28px;margin:8px 0 6px}
+.ctl button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:#E4F4F0;transition:background-color .15s,transform .12s}
+.ctl button:active{transform:scale(.94)}
+.ctl .skip{width:56px;height:56px}
+.ctl .skip svg{width:36px;height:36px}
+.ctl #bPlay{width:72px;height:72px;background:#5ED1C2;color:#061817;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#bPlay svg{width:30px;height:30px}
+.sec{display:flex;align-items:center;gap:4px;margin:0 -10px 0 0}
+.sec .sp{flex:1}
+.ctl .spd{width:auto;min-width:60px;padding:0 14px;border-radius:999px;border:1px solid rgba(228,244,240,.38);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center}
+.ctl #bMute[aria-pressed="true"]{color:#A6CCC5}
+.ctl button:focus-visible,.player :focus-visible{outline-color:#5ED1C2}
+/* compact single row (phone landscape and desktop): [-10][play][+10] 0:05 ━━━ -0:19 [1×][narr][replay] */
+html.cmp .ctl{flex-direction:row;align-items:center;gap:6px}
+html.cmp .tl,html.cmp .tr,html.cmp .sec,html.cmp .tt{display:contents}
+html.cmp .sec .sp{display:none}
+html.cmp #bBack{order:1}html.cmp #bPlay{order:2}html.cmp #bFwd{order:3}html.cmp #tEl{order:4}html.cmp .scr{order:5;flex:1;min-width:0;height:44px}html.cmp #tRem{order:6}html.cmp #bSpd{order:7}html.cmp #bMute{order:8}html.cmp #bRep{order:9}
+html.cmp #tEl,html.cmp #tRem{min-width:40px;font-size:14px;font-variant-numeric:tabular-nums;color:#A6CCC5}
+html.cmp #tRem{text-align:right}
+html.cmp .ctl .skip{width:44px;height:44px}
+html.cmp .ctl .skip svg{width:28px;height:28px}
+html.cmp .ctl #bPlay{width:48px;height:48px;box-shadow:none}
+html.cmp #bPlay svg{width:20px;height:20px}
+html.cmp .scr::-webkit-slider-runnable-track{height:6px}
+html.cmp .scr::-webkit-slider-thumb{width:20px;height:20px;margin-top:-7px}
+html.cmp .scr::-moz-range-thumb{width:20px;height:20px}
+
+/* check, next, notes */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0}
+.chk{margin-top:16px}
+.chk h3:focus{outline:none}
+.q{margin-top:12px}
+.q:first-of-type{margin-top:0}
+.qt{font-weight:600;margin:0 0 8px}
+.opt{display:block;width:100%;min-height:48px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 14px;margin:8px 0;line-height:1.35}
+.opt.right{background:var(--okwash);border-color:var(--ok)}
+.opt.wrong{background:var(--badwash);border-color:var(--bad)}
+.fb{min-height:24px;margin:8px 0 0;font-size:15px}
+.fb .again{display:block;color:var(--text2);margin-top:2px}
+.mx h3{margin:20px 0 4px}
+.nav{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:14px 0 0}
+.next{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600;font-size:17px;line-height:1.25;padding:12px 18px;text-align:center}
+.next.ready{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.prev{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:14px;padding:10px 18px;font-weight:500;font-size:16px}
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin:16px 0 0}
+.notes summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:12px 18px;font-family:Fraunces,Georgia,serif;font-weight:700;font-size:18px;cursor:pointer;border-radius:16px}
+.notes summary::-webkit-details-marker{display:none}
+.notes summary small{font-family:Outfit,system-ui,sans-serif;font-weight:400;font-size:14px;color:var(--text2);margin-left:auto}
+.notes summary svg{flex:none;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.notes[open] summary svg{transform:rotate(180deg)}
+.notes .in{padding:0 18px 18px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.notes h3{font-size:16px;margin:0 0 4px}
+.notes .two h3+p+h3,.notes h3.sp{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 0}
+.pill{display:inline-flex;gap:6px;align-items:center;min-height:44px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 14px;font-size:14px;line-height:1.3;text-decoration:none;color:var(--text2)}
+.pill.use{min-height:36px;color:var(--brand);background:var(--brandwash);border-color:transparent}
+.note{background:var(--notewash);border-radius:12px;padding:12px 14px;margin-top:16px}
+.note b{font-family:Fraunces,Georgia,serif;color:var(--noteink);margin-right:6px}
+.srcard{margin-top:16px}
+.srcs{margin:8px 0 0;padding-left:22px}
+.srcs li{margin:8px 0}
+.srcs span{color:var(--dim);font-size:14px}
+.more{display:flex;gap:12px;align-items:center;margin:16px 0;padding:12px 16px;min-height:56px;background:var(--surface);border:1px solid var(--line);border-radius:14px;color:var(--text2);font-size:15px;text-decoration:none}
+.more img{flex:none;width:32px;height:32px;border-radius:8px}
+footer{margin-top:24px;color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+footer p{margin:4px 0}
+footer a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0;padding:0 2px}
+kbd{font-family:"Geist Mono",monospace;background:var(--raised);color:var(--text2);border-radius:5px;padding:1px 6px}
+@media (hover:none) and (pointer:coarse){.keys{display:none}}
+
+/* ===== Phone landscape: immersive stage first, everything else below ===== */
+html.ls .wrap{display:flex;flex-direction:column;padding-top:0}
+html.ls .cols,html.ls main{display:contents}
+html.ls .player{order:-1;height:calc(var(--vh,100svh) - env(safe-area-inset-bottom));display:flex;flex-direction:column;margin-bottom:12px}
+html.ls .stage{flex:1;min-height:0;display:flex;justify-content:center}
+html.ls .screen{height:100%;width:auto;max-width:100%}
+html.ls .capband{justify-content:center;text-align:center;padding-top:6px;padding-bottom:0;font-size:15px}
+html.ls .capband span{max-width:72ch}
+html.ls .ctl{padding:2px var(--gr) 4px var(--gl)}
+html.ls .uhead{margin-top:4px}
+html.ls .top{margin-top:8px}
+
+/* ===== Desktop (900px and wider) ===== */
+@media (min-width:900px){
+ html:not(.ls) .wrap{padding:20px 20px 40px}
+ html:not(.ls) .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+ html:not(.ls) h1{font-size:clamp(28px,4vw,42px);line-height:1.1}
+ html:not(.ls) .sub{display:block}
+ html:not(.ls) .tools{gap:10px}
+ html:not(.ls) .seg{display:flex}
+ html:not(.ls) #thT,html:not(.ls) .pbtn,html:not(.ls) .ixhead,html:not(.ls) .ixsub{display:none}
+ html:not(.ls) .badge{gap:8px;min-height:0;padding:4px 14px 4px 5px}
+ html:not(.ls) .badge img{width:26px;height:26px}
+ html:not(.ls) .badge span{font-size:18px}
+ html:not(.ls) .cols{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+ html:not(.ls) .index{display:block;position:sticky;top:12px;padding:14px;margin:0}
+ html:not(.ls) .grp:first-of-type{margin-top:0}
+ html:not(.ls) .row{min-height:0}
+ html:not(.ls) .cols>.index{grid-column:1;grid-row:1/span 2}
+ html:not(.ls) .uhead{grid-column:2;grid-row:1;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"p c n" "p t n";gap:2px 16px;margin:0 0 14px}
+ html:not(.ls) .cols>main{grid-column:2;grid-row:2}
+ html:not(.ls) .ub{width:44px;height:44px}
+ html:not(.ls) .ucount{display:block;grid-area:c;color:var(--text2);font-size:15px;font-variant-numeric:tabular-nums}
+ html:not(.ls) h2.ut{font-size:clamp(24px,3vw,34px);margin:0}
+ html:not(.ls) .player{margin:0;background:none;border:0;color:var(--text);color-scheme:normal}
+ html:not(.ls) .screen{border-radius:16px;border:1px solid var(--line)}
+ html:not(.ls) .capband{display:none}
+ html:not(.ls) .ctl{--tk:var(--brand);--tb:var(--line);--th:var(--brand);gap:8px;margin:10px 0;padding:0}
+ html:not(.ls) .ctl button{border:1px solid var(--line);background:var(--surface);color:var(--text)}
+ html:not(.ls) .ctl #bPlay{width:48px;height:48px;background:var(--brand);border-color:var(--brand);color:var(--surface)}
+ html:not(.ls) .ctl #bMute[aria-pressed="true"]{color:var(--dim)}
+ html:not(.ls) #tEl,html:not(.ls) #tRem{color:var(--text2)}
+ html:not(.ls) .player :focus-visible{outline-color:var(--brand)}
+ html:not(.ls) .cap{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;font-size:18px;min-height:58px;margin:6px 0 4px}
+ html:not(.ls) .chk{margin-top:8px}
+ html:not(.ls) .nav{flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:16px}
+ html:not(.ls) .next{width:auto;min-width:min(100%,360px)}
+ html:not(.ls) .two{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.glyph.on{animation-duration:.01s}.pbtn svg,.notes summary svg,.ctl button{transition:none}.ctl button:active{transform:none}}
+
+@media (hover:hover){
+.ibtn:hover{border-color:var(--brand)}
+.badge:hover{border-color:var(--brand)}
+.pbtn:hover{background:var(--brandwash)}
+.row:hover{background:var(--brandwash)}
+.end .rp:hover{border-color:#E4F4F0}
+.ctl button:hover{background:rgba(228,244,240,.1)}
+.ctl #bPlay:hover{background:#7FDDD1}
+.ub:not(:disabled):hover,.pbtn:hover{border-color:var(--brand)}
+.opt:hover{border-color:var(--brand)}
+.next:hover{border-color:var(--brand)}
+.prev:hover{border-color:var(--brand)}
+a.pill:hover{border-color:var(--brand);color:var(--brand)}
+.more:hover{border-color:var(--brand)}
+}
+@media (hover:hover) and (min-width:900px){
+html:not(.ls) .ctl button:hover{border-color:var(--brand)}
+html:not(.ls) .ctl #bPlay:hover{background:var(--brand);filter:brightness(1.1)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="ttl"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Theme">
+        <button id="thL" aria-label="Light theme" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button>
+        <button id="thD" aria-label="Dark theme" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      </div>
+      <button class="ibtn" id="thT" aria-label="Switch to dark theme"></button>
+      <a class="badge" id="pb1" href="#" target="_blank" rel="noopener"><img alt="" id="ic1"><span>pomelo</span></a>
+    </div>
+  </header>
+  <div class="cols">
+    <div class="uhead">
+      <button class="ub" id="tPrev"></button>
+      <button class="pbtn" id="pbtn" aria-expanded="false" aria-controls="units"><svg class="lic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span class="pbx"><span id="pbl"></span><span class="segs" id="segs" aria-hidden="true"></span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <span class="ucount" id="ucount"></span>
+      <button class="ub" id="tNext"></button>
+      <h2 class="ut" id="ut" tabindex="-1"></h2>
+    </div>
+    <nav class="index" id="units" aria-label="Units">
+      <div class="ixhead"><h2 id="uxh" tabindex="-1">Units</h2><button class="ibtn" id="ixc" aria-label="Close the unit list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="ixsub" id="ixsub"></p>
+      <div id="idx"></div><div class="prog" id="prog"></div>
+    </nav>
+    <main>
+      <section class="player" id="player" aria-label="Lesson player">
+        <div class="stage">
+          <div class="screen" id="screen">
+            <canvas id="cv" role="img" aria-label="Animated scene. The caption describes it."></canvas>
+            <div class="glyph" id="glyph" aria-hidden="true"></div>
+            <div class="end" id="end" hidden><button class="rp" id="eRep"></button><button class="go" id="eChk">Check yourself <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
+            <div class="ov" id="ov"><button id="ovb"></button></div>
+          </div>
+        </div>
+        <div class="capband" id="capv" aria-hidden="true"><span id="capt"></span></div>
+        <div class="ctl">
+          <div class="tl">
+            <input type="range" class="scr" id="scr" min="0" max="1000" value="0" aria-label="Seek">
+            <div class="tt"><span id="tEl">0:00</span><span id="tRem">-0:00</span></div>
+          </div>
+          <div class="tr">
+            <button class="skip" id="bBack" aria-label="Back 10 seconds"></button>
+            <button id="bPlay" aria-label="Play"></button>
+            <button class="skip" id="bFwd" aria-label="Forward 10 seconds"></button>
+          </div>
+          <div class="sec">
+            <button class="spd" id="bSpd"></button>
+            <span class="sp"></span>
+            <button class="ic" id="bMute" aria-label="Narration on" aria-pressed="false"></button>
+            <button class="ic" id="bRep" aria-label="Replay"></button>
+          </div>
+        </div>
+      </section>
+      <div class="cap" id="cap" aria-live="polite"></div>
+      <section class="card chk" id="chk" aria-labelledby="chkh"></section>
+      <div class="nav"><button class="next" id="bNext"></button><button class="prev" id="bPrev"></button></div>
+      <details class="notes" id="notes">
+        <summary>Notes <small>Description, why, uses</small><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="in">
+          <div class="two">
+            <div><h3>Description</h3><p id="desc"></p></div>
+            <div><h3>Why?</h3><p id="why"></p><h3 class="sp">Use it for</h3><div class="chips" id="use"></div></div>
+          </div>
+          <div class="note"><b>Note</b><span id="note"></span></div>
+          <h3 class="sp">Sources for this unit</h3><div class="chips" id="chips"></div>
+        </div>
+      </details>
+      <section class="card srcard"><h3>Sources</h3><ol class="srcs" id="srcs"></ol></section>
+      <a class="more" id="more" href="#" target="_blank" rel="noopener"><img alt="" id="ic2"><span>Want more? <b>Create a bite-sized course on light as a wave or a particle &rarr;</b></span></a>
+    </main>
+  </div>
+  <footer>
+    <p>Text follows ASD-STE100 rules approximately. It was not checked against the official dictionary. Mistakes are normal and useful.</p>
+    <p class="keys">Keys: <kbd>Space</kbd> play or pause, <kbd>J</kbd> <kbd>L</kbd> back or forward 10 seconds, <kbd>M</kbd> narration on or off, <kbd>&larr;</kbd> <kbd>&rarr;</kbd> change unit.</p>
+    <p>Built with optimized-learning, the open-source lesson skill from <a id="pb3" href="#" target="_blank" rel="noopener">Pomelo</a>.</p>
+  </footer>
+</div>
+<script>
+/*LESSON_START*/
+const LESSON = {
+  title: "Light: wave or particle?",
+  subtitle: "Six short units. Level: some background. Goal: understand the concepts.",
+  topic: "light as a wave or a particle",
+  groups: ["Light as a wave", "Light as a particle", "Both at once", "Review"],
+  units: [
+    { id: "young", title: "Two slits, many stripes", group: 0, dur: 24,
+      caps: [[0,"Light goes through two narrow slits. What does the screen behind them show?"],
+             [4,"You know water waves. Two ripples that meet can add or cancel."],
+             [8,"First, try balls. Two streams of balls make two bands. Real light does not do this."],
+             [13,"Real light makes many stripes. Where crest meets crest, the screen is bright."],
+             [18,"Where crest meets trough, the screen is dark. Light acts as a wave here."]],
+      desc: "Light passes through two narrow slits. The screen behind them shows many bright and dark stripes. Waves explain these stripes. Two streams of balls do not.",
+      why: "Why is a stripe dark where light from both slits arrives?",
+      use: ["Anti-glare coatings","Diffraction gratings","Radio antenna arrays"],
+      note: "Do not push the water analogy too far. Light needs no water or other medium to travel.",
+      sources: [["Young (1804). The Bakerian Lecture: experiments and calculations relative to physical optics. Philosophical Transactions of the Royal Society of London.","https://doi.org/10.1098/rstl.1804.0001"]],
+      check: { q: "The screen shows dark stripes. Which idea explains them?",
+        opts: ["Waves from the two slits cancel at those places.","Fewer balls reach those places because the slits are small.","The screen absorbs light at those places.","Light from one slit is brighter than light from the other."],
+        ans: 0,
+        fb: ["Right. Crest meets trough, so the two waves cancel. This needs waves.","Not correct. Balls from two slits make two bands, not many stripes.","Not correct. A screen that absorbs light would not make regular stripes.","Not correct. A brighter slit would not make dark stripes."] } },
+    { id: "photo", title: "Bright light, no electrons", group: 1, dur: 25,
+      caps: [[0,"Shine light on a metal plate. Can very bright red light free electrons?"],
+             [4,"A wave model says yes. More brightness means more energy, so electrons must leave soon."],
+             [9,"Test it. Bright red light frees none. Dim blue light frees some at once."],
+             [14,"Only the color, the frequency, sets the electron energy. Brightness sets only the count."],
+             [19,"The wave model alone cannot explain this."]],
+      desc: "Light can free electrons from a metal. Below a threshold frequency, no electron leaves, even in very bright light. Above it, electrons leave at once, even in dim light.",
+      why: "Why does more brightness not give electrons more energy?",
+      use: ["Solar cells","Camera sensors","Light switches that sense dusk"],
+      note: "The graph on the stage is schematic. It shows the shape of the result, not measured values.",
+      sources: [["Millikan (1916). A direct photoelectric determination of Planck's h. Physical Review 7, 355.","https://doi.org/10.1103/PhysRev.7.355"],
+                ["OpenStax. University Physics Volume 3, section 6.2: the photoelectric effect.","https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect"]],
+      check: { q: "Very bright red light frees no electrons. Dim blue light frees some. What does this show?",
+        opts: ["The frequency of the light decides if electrons leave.","Red light carries no energy.","Blue light is always brighter than red light.","The metal absorbs only dim light."],
+        ans: 0,
+        fb: ["Right. Brightness sets the count of electrons. Frequency sets if and how fast they leave.","Not correct. Red light carries energy. Each red photon has too little for one electron.","Not correct. The test used dim blue light and bright red light.","Not correct. The metal absorbs bright light too. The electrons do not leave."] } },
+    { id: "photon", title: "One packet, one electron", group: 1, dur: 25,
+      caps: [[0,"If light is not a smooth wave here, what carries the energy?"],
+             [4,"Einstein said light comes in packets. Each photon has energy E equals h times f."],
+             [9,"One photon gives all its energy to one electron. The electron must pay the work function to leave."],
+             [14,"The rest is motion. The graph is a straight line. Its slope is h."],
+             [19,"A packet is only an analogy. It has no size and no path, as a ball has."]],
+      desc: "A photon has energy E = hf. It gives all of it to one electron. The electron pays the work function, and the rest becomes motion.",
+      why: "Why does a straight line, with slope h, show that energy comes in packets?",
+      use: ["Measure h","Choose a sensor metal","Explain solar cell limits"],
+      note: "A photon is not a tiny ball. The ball picture does not give it a size or a path.",
+      sources: [["Einstein (1905). On a heuristic point of view concerning the production and transformation of light. Annalen der Physik 322, 132.","https://doi.org/10.1002/andp.19053220607"],
+                ["OpenStax. University Physics Volume 3, section 6.2: the photoelectric effect.","https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect"]],
+      check: { q: "A photon has energy hf. The work function is W. What is the largest motion energy of the electron?",
+        opts: ["hf minus W","hf plus W","W minus hf","hf times W"],
+        ans: 0,
+        fb: ["Right. The electron pays W to leave. The rest of the photon energy is motion.","Not correct. The electron must pay W, so you subtract it.","Not correct. This is negative when hf is large. Motion energy cannot be negative.","Not correct. Energies add or subtract. They do not multiply here."] } },
+    { id: "single", title: "Faint light, same stripes", group: 2, dur: 25,
+      caps: [[0,"Make the light so faint that photons pass one at a time. Do the stripes go away?"],
+             [4,"Balls would make two bands. Photons that push each other would break the stripes."],
+             [10,"Taylor tried faint light in 1909. After a long exposure, the stripes stayed."],
+             [15,"Each photon lands as one dot. Many dots slowly build the stripes."],
+             [20,"So a photon lands at a point, but the landing places follow a wave pattern."]],
+      desc: "Taylor used very faint light in a two-slit test. After a long exposure, the stripes still appeared. Each photon lands at one point. Many points form the pattern.",
+      why: "Why do the stripes still form when photons pass one at a time?",
+      use: ["Single-photon detectors","Quantum cryptography","Teach quantum ideas"],
+      note: "The dots on the stage are a simulation. They follow the known stripe pattern. They are not data.",
+      sources: [["Skulls in the Stars (2018). Taylor sees the (feeble) light (1909).","https://skullsinthestars.com/2018/08/25/taylor-sees-the-feeble-light-1909/"]],
+      check: { q: "The light is very faint. What does each photon do at the screen?",
+        opts: ["It lands as one dot. Many dots form the stripes.","It makes a full stripe pattern alone.","It splits into many small dots.","It stops the stripes from forming."],
+        ans: 0,
+        fb: ["Right. The pattern is a result of many dots. One photon gives one point.","Not correct. One photon gives one point. The pattern needs many photons.","Not correct. A detector sees one photon as one point.","Not correct. In Taylor's test the stripes stayed after a long exposure."] } },
+    { id: "split", title: "One photon, one click", group: 2, dur: 25,
+      caps: [[0,"Send one photon to a beam splitter. Put a detector on each side. Can both click?"],
+             [4,"A wave would split in two. Both detectors should click together, at least sometimes."],
+             [9,"In 1986, Grangier, Roger, and Aspect tested this. They saw almost no joint clicks."],
+             [14,"One photon gives one click, in one place. It does not split."],
+             [19,"Yet the same photons make stripes. Light is not a classical wave or ball."]],
+      desc: "A beam splitter sends light two ways. A wave would reach both detectors. A single photon gives a click in only one detector. The same photons also make interference.",
+      why: "Why does a wave model fail if two detectors click together too seldom?",
+      use: ["Single-photon sources","Quantum random numbers","Test quantum devices"],
+      note: "The bars on the stage are schematic. They show the classical bound and the quantum result, not data.",
+      sources: [["Grangier, Roger, Aspect (1986). Experimental evidence for a photon anticorrelation effect on a beam splitter. Europhysics Letters 1, 173. (Course page, Reed College.)","https://people.reed.edu/~beckm/QM/grangier/grangier.html"]],
+      check: { q: "One photon reaches a beam splitter with a detector on each side. What do you see?",
+        opts: ["One detector clicks. Joint clicks almost never happen.","Both detectors click with half strength.","Both detectors click together every time.","No detector clicks."],
+        ans: 0,
+        fb: ["Right. A photon gives one click in one place. This contradicts a classical wave model.","Not correct. A detector counts whole photons. It does not give half clicks.","Not correct. That is what a classical wave predicts. The test did not show it.","Not correct. The photon is detected, in one detector."] } },
+    { id: "review", title: "Review", group: 3, dur: 24,
+      caps: [[0,"Last question. Which facts need a wave, and which need a photon?"],
+             [4,"Two-slit stripes need waves that add and cancel."],
+             [8,"The photoelectric effect and single clicks need packets of energy."],
+             [13,"Quantum theory uses one object for both. Its rule says where clicks land."],
+             [18,"Come back tomorrow, and again after one week. Try the checks again."]],
+      desc: "Stripes need waves. Threshold effects and single clicks need photons. One quantum model gives both. It uses a wave pattern to say where each click lands.",
+      why: "Why does a click pattern that follows a wave rule need both words?",
+      use: ["Read quantum texts","Judge science news","Plan a lab test"],
+      note: "Do not say that light is a wave on some days and a particle on others. One model gives both results.",
+      sources: [["Young (1804). The Bakerian Lecture: experiments and calculations relative to physical optics. Philosophical Transactions of the Royal Society of London.","https://doi.org/10.1098/rstl.1804.0001"],
+                ["Grangier, Roger, Aspect (1986). Experimental evidence for a photon anticorrelation effect on a beam splitter. Europhysics Letters 1, 173. (Course page, Reed College.)","https://people.reed.edu/~beckm/QM/grangier/grangier.html"]],
+      check: { q: "Which statement is best?",
+        opts: ["Light follows one set of rules. It shows wave patterns and gives point-like clicks.","Light is a wave on some days and a particle on others.","Light is only a wave. Clicks are noise.","Light is only a ball. Stripes are noise."],
+        ans: 0,
+        fb: ["Right. One quantum model gives both stripes and single clicks.","Not correct. Light does not change its nature with the day. The test sets which feature you see.","Not correct. Single clicks and the photoelectric threshold are real and repeatable.","Not correct. Stripes are real and repeatable. A ball model cannot make them."] } }
+  ]
+};
+/*LESSON_END*/
+
+/* ---------- drawing helpers ---------- */
+const C={blue:"#5cc8e0",yellow:"#f2d25c",green:"#86c06c",red:"#f0645a",violet:"#b59ce0",brown:"#b08a6e",dim:"#6f7b88",text:"#E4F4F0"};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ease=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const pr=(t,a,b)=>clamp((t-a)/(b-a));
+const ep=(t,a,b)=>ease(pr(t,a,b));
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return "rgba("+(n>>16)+","+(n>>8&255)+","+(n&255)+","+a+")"};
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function text(c,s,x,y,t0,t,o={}){
+  let a=ep(t,t0,t0+.6); if(o.until!=null)a*=1-ep(t,o.until,o.until+.6);
+  if(a<=0)return; c.save(); c.globalAlpha=a; c.fillStyle=o.color||C.text;
+  c.font=(o.weight||500)+" "+((o.size||18)*(window.TK||1))+"px Fraunces, Georgia, serif";
+  c.textAlign=o.align||"left"; c.textBaseline="middle";
+  const w=c.measureText(s).width,al=c.textAlign,lx=al==="center"?x-w/2:al==="right"||al==="end"?x-w:x;
+  if(lx<10)x+=10-lx;else if(lx+w>950)x-=lx+w-950;
+  c.fillText(s,x,y+(1-a)*8); c.restore();
+}
+function line(c,x1,y1,x2,y2,p,col,w=2,dash){
+  if(p<=0)return; c.save(); c.strokeStyle=col; c.lineWidth=w; c.lineCap="round"; if(dash)c.setLineDash(dash);
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x1+(x2-x1)*p,y1+(y2-y1)*p); c.stroke(); c.restore();
+}
+function arrow(c,x1,y1,x2,y2,p,col,w=2){
+  line(c,x1,y1,x2,y2,p,col,w); if(p<.95)return;
+  const a=Math.atan2(y2-y1,x2-x1); c.save(); c.fillStyle=col; c.beginPath(); c.moveTo(x2,y2);
+  c.lineTo(x2-10*Math.cos(a-.4),y2-10*Math.sin(a-.4)); c.lineTo(x2-10*Math.cos(a+.4),y2-10*Math.sin(a+.4)); c.closePath(); c.fill(); c.restore();
+}
+function circ(c,x,y,r,col,fa=.4,p=1){
+  if(p<=0)return; c.save(); c.strokeStyle=col; c.lineWidth=2; c.beginPath(); c.arc(x,y,r,0,Math.PI*2*p); c.stroke();
+  if(p>=1&&fa>0){c.fillStyle=rgba(col,fa);c.fill();} c.restore();
+}
+function rect(c,x,y,w,h,col,fa=.4,p=1){
+  if(p<=0)return; c.save(); c.fillStyle=rgba(col,fa*p); c.fillRect(x,y,w,h); c.strokeStyle=rgba(col,p); c.lineWidth=2; c.strokeRect(x,y,w,h); c.restore();
+}
+function curve(c,fn,x0,x1,p,col,w=2.5,st=3){
+  if(p<=0)return; c.save(); c.strokeStyle=col; c.lineWidth=w; c.lineJoin="round"; c.beginPath();
+  const xe=x0+(x1-x0)*p; for(let x=x0;x<=xe;x+=st){const y=fn(x); x===x0?c.moveTo(x,y):c.lineTo(x,y);} c.lineTo(xe,fn(xe)); c.stroke(); c.restore();
+}
+function axes(c,x,y,w,h,p,col=C.dim){ line(c,x,y,x+w,y,p,col,2); line(c,x,y,x,y-h,p,col,2); }
+
+/* ---------- scenes: pure functions SC[id](ctx,t) ---------- */
+const SC={};
+
+SC.young=(c,t)=>{
+  const sx=80,bx=330,scx=680,y0=270,ys=[210,330];
+  circ(c,sx,y0,14,C.yellow,.5,ep(t,0,1)); text(c,"light",sx,y0+36,.3,t,{size:16,align:"center"});
+  if(t>1.2){ const a=ep(t,1.2,2.2); c.save(); c.strokeStyle=rgba(C.blue,.55*a); c.lineWidth=2;
+    for(let k=0;k<6;k++){const x=sx+30+((t*40+k*40)%240); c.beginPath(); c.moveTo(x,150); c.lineTo(x,390); c.stroke();} c.restore(); }
+  if(t>=4){ const p=ep(t,4,6); [[60,205],[215,325],[335,480]].forEach(s=>line(c,bx,s[0],bx,s[0]+(s[1]-s[0]),p,C.dim,10)); }
+  text(c,"two slits",bx,36,4.5,t,{size:16,align:"center"});
+  if(t>=8){ line(c,scx,100,scx,440,ep(t,8,9),C.dim,2); line(c,scx+40,100,scx+40,440,ep(t,8,9),C.dim,2); }
+  text(c,"screen",scx+20,76,8.2,t,{size:16,align:"center"});
+  if(t>=8.5){ const f=1-ep(t,13,14); if(f>0){ ys.forEach(y=>{ line(c,bx,y,scx,y,ep(t,8.5,11),rgba(C.yellow,.6*f),2,[6,6]); rect(c,scx,y-16,40,32,C.yellow,.5,ep(t,10,11)*f); }); } }
+  text(c,"balls: two bands",757,y0,10,t,{size:16,color:C.yellow,until:13});
+  if(t>=13){
+    const a=ep(t,13,14); c.save(); c.beginPath(); c.rect(bx,0,scx-bx,540); c.clip();
+    ys.forEach((y,j)=>{ for(let k=0;k<6;k++){ const r=(t*50+k*55)%330; c.strokeStyle=rgba(j?C.violet:C.blue,.55*(1-r/330)*a); c.lineWidth=2; c.beginPath(); c.arc(bx,y,r,-1.2,1.2); c.stroke(); } });
+    c.restore();
+    const rv=170*ep(t,13,17); c.save();
+    for(let y=100;y<440;y+=2){ const d=y-y0; if(Math.abs(d)>rv)continue; const I=Math.pow(Math.cos(d*.07),2)*Math.exp(-Math.pow(d/170,2)); c.fillStyle=rgba("#f2f0d0",I*.95); c.fillRect(scx+1,y,38,2); } c.restore();
+  }
+  text(c,"bright:",745,y0-15,18,t,{size:16,color:C.green}); text(c,"waves add",745,y0+15,18,t,{size:16,color:C.green});
+  text(c,"dark:",745,y0+52.5,18.4,t,{size:16,color:C.red}); text(c,"waves cancel",745,y0+82.5,18.4,t,{size:16,color:C.red});
+  arrow(c,754,y0,730,y0,ep(t,18.2,19),C.green,1.5); arrow(c,754,y0+67.5,730,y0+67.5,ep(t,18.6,19.4),C.red,1.5);
+};
+
+SC.photo=(c,t)=>{
+  const py=380;
+  rect(c,60,py,360,36,C.brown,.45,ep(t,0,1.2)); text(c,"metal plate",240,444,.5,t,{size:16,align:"center",color:C.brown});
+  const redOn=t>=4&&t<10, blueOn=t>=10;
+  if(t>=4&&t<10.6){ const f=ep(t,4,5)*(1-ep(t,10,10.6)); for(let x=90;x<=390;x+=30) arrow(c,x,130,x,py-8,f,rgba(C.red,f),4); }
+  text(c,"red light, very bright",240,100,4.2,t,{size:18,align:"center",color:C.red,until:10});
+  text(c,"result: 0 electrons",240,486,9,t,{size:18,align:"center",color:C.red,until:10});
+  if(blueOn){ const f=ep(t,10,11); arrow(c,160,130,160,py-8,f,C.blue,2); }
+  text(c,"blue light, dim",240,100,10.4,t,{size:18,align:"center",color:C.blue});
+  text(c,"result: electrons leave",240,486,12,t,{size:18,align:"center",color:C.green});
+  if(t>=12){ for(let j=0;j<8;j++){ const tj=12+j*.8; if(t<tj)continue; const age=((t-tj)%6.4+6.4)%6.4; if(age>2.4)continue;
+      const x=300+(j%3)*30, y=py-8-age*55; circ(c,x,y,6,C.green,.7); } }
+  if(t>=14){
+    const ox=560,oy=400; axes(c,ox,oy,330,280,ep(t,14,15)); text(c,"frequency f",725,458,14.5,t,{size:16,align:"center"});
+    text(c,"max electron energy",ox,112,14.5,t,{size:16});
+    text(c,"threshold",670,424,15,t,{size:14,align:"center",color:C.yellow});
+    line(c,670,oy-6,670,oy+6,ep(t,15,15.5),C.yellow,2);
+    const p=ep(t,15.5,19); line(c,ox,oy,670,oy,pr(t,15.5,16),C.green,3); if(t>16){ line(c,670,oy,670+220*p,oy-200*p,1,C.green,3); }
+  }
+  text(c,"brighter light: same line, more electrons",725,505,19,t,{size:16,align:"center",color:C.violet});
+};
+
+SC.photon=(c,t)=>{
+  rect(c,60,232,380,14,C.brown,.45,ep(t,0,1)); circ(c,250,222,7,C.green,.7,ep(t,0,1));
+  const S=[80,130],T=[250,215],d=[T[0]-S[0],T[1]-S[1]],L=Math.hypot(d[0],d[1]),u=[d[0]/L,d[1]/L],n=[-u[1],u[0]];
+  const prg=ep(t,4,9);
+  if(t>=4&&t<9.2){ const P=[S[0]+d[0]*prg,S[1]+d[1]*prg]; const f=1-ep(t,9,9.3); c.save(); c.strokeStyle=rgba(C.yellow,f); c.lineWidth=2.5; c.beginPath();
+    for(let s=-60;s<=60;s+=2){ const g=Math.exp(-Math.pow(s/30,2)),w=12*g*Math.sin(s*.45); const x=P[0]+u[0]*s+n[0]*w,y=P[1]+u[1]*s+n[1]*w; s===-60?c.moveTo(x,y):c.lineTo(x,y);} c.stroke(); c.restore(); }
+  text(c,"photon: E = hf",60,92,4.3,t,{size:18,color:C.yellow});
+  if(t>=9){ const q=ep(t,9,12); circ(c,250+150*q,222-110*q,7,C.green,.7); }
+  text(c,"electron leaves",400,62,11,t,{size:16,color:C.green,align:"center",until:99});
+  if(t>=9.5){ const p=ep(t,9.5,11); rect(c,60,300,300*p,34,C.yellow,.3); text(c,"hf",210,284,10.5,t,{size:16,align:"center",color:C.yellow}); }
+  if(t>=11){ const p=ep(t,11,13); rect(c,60,300,140*p,34,C.brown,.5); rect(c,200,300,160*p,34,C.green,.5); text(c,"work function",130,356,12,t,{size:15,align:"center",color:C.brown}); text(c,"motion energy",280,388,12.4,t,{size:15,align:"center",color:C.green}); }
+  if(t>=14){
+    const ox=560,oy=400; axes(c,ox,oy,330,280,ep(t,14,15)); text(c,"frequency f",725,458,14.5,t,{size:16,align:"center"});
+    text(c,"max motion energy",ox,112,14.5,t,{size:16});
+    text(c,"f0 = W / h",650,424,15,t,{size:14,align:"center",color:C.yellow});
+    const p=ep(t,15,18.5); line(c,650,oy,650+240*p,oy-240*p,1,C.green,3);
+    text(c,"slope = h",900,330,17,t,{size:17,align:"right",color:C.green});
+  }
+  text(c,"Shared: energy comes in units.",280,474,19,t,{size:17,align:"center",color:C.green});
+  text(c,"Not shared: no size, no path.",280,504,20,t,{size:17,align:"center",color:C.red});
+};
+
+SC.single=(c,t)=>{
+  circ(c,70,270,10,C.yellow,.5,ep(t,0,1)); text(c,"source",70,304,.4,t,{size:15,align:"center"});
+  if(t>=1){ const p=ep(t,1,3); [[120,235],[245,295],[305,420]].forEach(s=>line(c,250,s[0],250,s[1],p,C.dim,10)); line(c,440,120,440,420,p,C.dim,2); }
+  text(c,"one photon at a time",70,56,1.5,t,{size:17,color:C.yellow});
+  text(c,"slits",250,100,2,t,{size:15,align:"center"});
+  text(c,"screen",440,100,2,t,{size:15,align:"center"});
+  const rx=520,ry=90,rw=380,rh=360; rect(c,rx,ry,rw,rh,C.dim,.08,ep(t,3,4));
+  text(c,"screen: one dot per photon",710,66,4,t,{size:16,align:"center"});
+  if(t>=4&&t<12){ const f=ep(t,4,5)*(1-ep(t,10,11)); [240,300].forEach(y=>{ c.save(); c.strokeStyle=rgba(C.yellow,f); c.lineWidth=2; c.setLineDash([6,5]); c.strokeRect(rx+20,y-14,rw-40,28); c.restore(); }); }
+  text(c,"balls: two bands",710,ry+22,4.4,t,{size:15,align:"center",color:C.yellow,until:10});
+  text(c,"Taylor, 1909: very faint light",250,474,10,t,{size:16,align:"center",color:C.violet});
+  const N=Math.floor(700*Math.pow(pr(t,12,24),2.2));
+  c.save(); c.fillStyle=rgba("#f2f0d0",.9);
+  for(let k=0;k<N;k++){ const r=rng(k*7919+13); let y=0; for(let g=0;g<60;g++){ y=ry+8+r()*(rh-16); const u=r(); if(u<Math.pow(Math.cos((y-270)*.07),2)*Math.exp(-Math.pow((y-270)/170,2)))break; }
+    const x=rx+8+r()*(rw-16); c.beginPath(); c.arc(x,y,2.1,0,7); c.fill();
+    if(k===N-1&&t<24){ c.fillStyle=C.yellow; c.beginPath(); c.arc(x,y,5,0,7); c.fill(); c.fillStyle=rgba("#f2f0d0",.9); } }
+  c.restore();
+  text(c,"stripes build up",710,484,20.5,t,{size:17,align:"center",color:C.green});
+};
+
+SC.split=(c,t)=>{
+  const S=[70,300],B=[300,300],A=[560,300],D=[300,110];
+  circ(c,S[0],S[1],10,C.yellow,.5,ep(t,0,1)); text(c,"photon source",S[0]+10,336,.4,t,{size:15,align:"center"});
+  if(t>=.8){ const p=ep(t,.8,2.5); line(c,S[0]+12,S[1],B[0]-20,B[1],p,rgba(C.dim,.7),2,[5,5]); line(c,B[0]+20,B[1],A[0]-26,A[1],p,rgba(C.dim,.7),2,[5,5]); line(c,B[0],B[1]-20,D[0],D[1]+20,p,rgba(C.dim,.7),2,[5,5]);
+    c.save(); c.translate(B[0],B[1]); c.rotate(Math.PI/4); rect(c,-17,-17,34,34,C.blue,.35,ep(t,.8,2)); c.restore(); }
+  text(c,"beam splitter",B[0]+20,358,2.2,t,{size:15,align:"center"});
+  const wave=t>=7.5&&t<9.5, one=t>=17.5;
+  const det=(P,lab,on)=>{ rect(c,P[0]-26,P[1]-18,52,36,on?C.green:C.dim,on?.6:.25,ep(t,1,2)); text(c,lab,P[0],P[1],1.2,t,{size:20,align:"center"}); };
+  det(A,"A",wave||one); det(D,"B",wave);
+  if(t>=4&&t<9.5){ const f=ep(t,4,5)*(1-ep(t,9,9.5)); c.save(); c.beginPath(); c.rect(0,0,960,540); c.clip();
+    for(let k=0;k<3;k++){ const r=((t-4)*40+k*45)%130; c.strokeStyle=rgba(C.violet,.6*(1-r/130)*f); c.lineWidth=2; c.beginPath(); c.moveTo(B[0]+r,B[1]-r*.35); c.lineTo(B[0]+r,B[1]+r*.35); c.stroke(); c.beginPath(); c.moveTo(B[0]-r*.35,B[1]-r); c.lineTo(B[0]+r*.35,B[1]-r); c.stroke(); }
+    c.restore(); }
+  text(c,"wave model: both click",300,52,4.2,t,{size:17,align:"center",color:C.violet,until:9});
+  text(c,"photons: almost no joint clicks",300,52,9.8,t,{size:17,align:"center",color:C.green});
+  if(t>=14&&t<17.6){ let x,y; if(t<16){const p=ep(t,14,16);x=S[0]+(B[0]-S[0])*p;y=S[1];} else {const p=ep(t,16,17.5);x=B[0]+(A[0]-30-B[0])*p;y=B[1];} circ(c,x,y,7,C.yellow,.9); }
+  text(c,"one click",560,352,17.6,t,{size:16,align:"center",color:C.green});
+  if(t>=9){ const ox=700,oy=400; axes(c,ox,oy,220,240,ep(t,9,10)); text(c,"anticorrelation (schematic)",810,120,9.5,t,{size:15,align:"center"});
+    const h1=200*ep(t,10,11.5); rect(c,730,oy-h1,50,h1,C.red,.5); const h2=6*ep(t,11,12); rect(c,820,oy-h2,50,h2,C.green,.8);
+    line(c,ox,oy-200,ox+220,oy-200,ep(t,10,11),C.dim,1.5,[5,5]); text(c,"classical wave: 1 or more",755,oy-226,11.5,t,{size:14,align:"center",color:C.red});
+    text(c,"wave",755,422,11,t,{size:15,align:"center"}); text(c,"photon",845,422,11.5,t,{size:15,align:"center"}); text(c,"near 0",845,oy-24,12,t,{size:15,align:"center",color:C.green}); }
+  text(c,"Yet the same source makes stripes: interference visibility above 98 percent.",480,490,19.5,t,{size:16,align:"center",color:C.yellow});
+};
+
+SC.review=(c,t)=>{
+  text(c,"Which facts need a wave? Which need a photon?",480,50,0,t,{size:22,align:"center"});
+  const colA=(x,col,title,a,b,t0)=>{ rect(c,x,90,380,170,col,.15,ep(t,t0,t0+1)); text(c,title,x+190,118,t0+.4,t,{size:20,align:"center",color:col}); text(c,a,x+190,170,t0+1.2,t,{size:16,align:"center"}); text(c,b,x+190,214,t0+2,t,{size:16,align:"center"}); };
+  colA(60,C.blue,"Needs a wave","two-slit stripes","waves add and cancel",4);
+  colA(520,C.yellow,"Needs a packet","photoelectric threshold","one click per photon",8);
+  if(t>=13){ const p=ep(t,13,14.5); arrow(c,250,262,424,312,p,C.blue,2); arrow(c,710,262,536,312,p,C.yellow,2); circ(c,480,365,80,C.green,.3,p);
+    text(c,"one",480,335,14,t,{size:16,align:"center"}); text(c,"quantum",480,365,14.1,t,{size:16,align:"center"}); text(c,"rule",480,395,14.2,t,{size:16,align:"center"}); }
+  if(t>=18){ const p=ep(t,18,19.5); line(c,200,470,760,470,p,C.dim,2); [[200,"today"],[480,"tomorrow"],[760,"after one week"]].forEach((m,i)=>{ circ(c,m[0],470,7,C.green,.8,ep(t,18.5+i*.6,19+i*.6)); text(c,m[1],m[0],500,18.6+i*.6,t,{size:16,align:i==2?"right":i==0?"left":"center",color:C.green}); }); }
+};
+
+/* ---------- player ---------- */
+const $=id=>document.getElementById(id);
+const UTM="?utm_source=optimized-learning&utm_medium=lesson&utm_campaign=optimized-learning&utm_content=";
+const ICON="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAADAFBMVEX/8s//7MjY9OPI9evI8ejF8+jF8ObF7+TF7eLF7OHF69/E8ebE7eLE7OLE7OHE7ODE6+HE6+DE69/D7+TD7OLD7OHD7ODD6+LD6+HD6+DD69/B8erB7ubC7OHC7ODC7N7A7OHC6+HC6+DC69/B6+D/6cb96cb+58P+5cL75cP75MH8477748H748D747/648D84r/74sD74r/74r764sD64r/64r774b764b/64b774b364b364L3637385bz74bz64bz74Lv64Lz64Lv737v637z637v64Lr637r74LT54r754L354Lz54Lv54Lr537z537v537r537n44Lzc48bD6t/E59vC6t/A6d6/5Nf63rn53rr53rn63rj53rj43rr43rj53bj43bj43Lj53bf43bf43Lf43Lb53LL427P70Hj9wjb9wDX9wDP9wDH8wDX9vzP9vzD9vjH8vjH9vi79uyz7sSX23Lj02bX11q300aXzz5/u06zd1aS73Mu70sLyzaDpy6fwzI7hwIzZs4K6wKqmwKPHqommrI77nhH5mRDrmyzCm3r2lg7Fj1a5jm+wnYWyjnCziGmwhWavgmStgmSsf2KrhWmrf2KrfmGqfmKqfmGqfmCrfWGqfWGqfWCqfV+qfF+ph2ipfmGpfmCpfWGpfWCpfV+pfGCpfF+pe1+pe1yMnVydjHKAmTt4kDmof2OofWCff2OofGCofF+ofF6mfGCoe1+oe16ne1+ne16oe12oel6nel6oel2nel2me16mel2hel+neV2meV2leV2meFuleFyld1ukeFykd1ujd1ukd1qkdlqjdlqjdVmkdFWidVmic1ehdVqhdFihc1igc1ihc1afc1igclafclefcVafcVSfcFSecVeecFWdb1WccFWMdFudblOcbVObbVOabVObak2ZalCYaU+UalKSaFCPZU2JZlGJZE+BZlOJYUuCYEyBXEh+WEJ0WUlxVENtTT1jSzxhQTFTOzFLMCdBKiU+JiE6JCA0HhstGRczo8glAAAtfklEQVR42n17CVRT59ZoWEFwgAxqzjtHC6+mRQQZfkFQCu9Kk3eBKrQJXkRKCsrDUsUBRay2lJSFDLb0FxUxCBUpEsFe74MSZFAEfiZBAVFEcQIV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";
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const U=LESSON.units, NU=U.length, D=document.documentElement, B=document.body;
+const INFRAME=D.classList.contains("inframe");
+const SPEEDS=[.75,1,1.25,1.5,2];
+const ST={rate:1,i:0,at:0,playing:false,muted:false,started:false,spoken:-1,speaking:false,last:0,ans:{},mx:{},capShown:-1,endHide:false};
+try{const sv=JSON.parse(store.get("light-lite-v1")||"{}"); if(sv.ans)ST.ans=sv.ans; if(sv.mx)ST.mx=sv.mx; if(typeof sv.i==="number"&&sv.i>=0&&sv.i<NU)ST.i=sv.i;}catch(e){}
+function save(){store.set("light-lite-v1",JSON.stringify({ans:ST.ans,mx:ST.mx,i:ST.i}))}
+let TIM=null;
+const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const audio=new Audio(); audio.preload="auto";
+const cu=()=>U[ST.i];
+const useAudio=()=>!!(TIM&&TIM[cu().id]&&!ST.muted);
+const capIdx=at=>{const c=cu().caps;let k=0;for(let i=0;i<c.length;i++)if(c[i][0]<=at+1e-6)k=i;return k};
+function spans(){const u=cu(),tm=TIM[u.id],n=u.caps.length,c=u.caps.map(x=>x[0]),s=tm.starts;
+  return {c,s,n,a1:i=>i<n-1?s[i+1]:tm.end+.8,c1:i=>i<n-1?c[i+1]:u.dur}}
+function a2s(a){const q=spans();let k=0;for(let i=0;i<q.n;i++)if(a>=q.s[i])k=i;const f=clamp((a-q.s[k])/(q.a1(k)-q.s[k]));return q.c[k]+f*(q.c1(k)-q.c[k])}
+function s2a(t){const q=spans();let k=0;for(let i=0;i<q.n;i++)if(t>=q.c[i])k=i;const f=clamp((t-q.c[k])/(q.c1(k)-q.c[k]));return q.s[k]+f*(q.a1(k)-q.s[k])}
+
+/* speech */
+let voice=null;
+function pickVoice(){if(!("speechSynthesis" in window))return;const v=speechSynthesis.getVoices();voice=v.find(x=>/^en/i.test(x.lang)&&/natural|samantha|google|daniel|aria/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let spTimer=0;
+function speak(i){
+  ST.spoken=i;ST.speaking=true;const txt=cu().caps[i][1];
+  const done=()=>{if(ST.spoken===i){ST.speaking=false}clearTimeout(spTimer)};
+  try{const ut=new SpeechSynthesisUtterance(txt);ut.lang="en-US";ut.rate=ST.rate;if(voice)ut.voice=voice;ut.onend=done;ut.onerror=done;speechSynthesis.speak(ut);}catch(e){}
+  clearTimeout(spTimer);spTimer=setTimeout(done,txt.length*95/ST.rate+1500);
+}
+function stopSpeech(){clearTimeout(spTimer);ST.speaking=false;try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}}
+
+/* icons (one stroke family, drawn as SVG) */
+const sv=(w,b,f)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" '+(f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')+' aria-hidden="true">'+b+"</svg>";
+const ICN={
+ play:sv(18,'<path d="M7 4.5v15l12.5-7.5z"/>',1),
+ back10:sv(36,'<path d="M12 4.5A8.5 8.5 0 1 1 3.5 13"/><path d="M14.6 2 12 4.5l2.6 2.5"/><text x="12" y="16" text-anchor="middle" font-size="7.4" font-weight="700" font-family="Outfit,system-ui,sans-serif" fill="currentColor" stroke="none">10</text>'),
+ fwd10:sv(36,'<path d="M12 4.5A8.5 8.5 0 1 0 20.5 13"/><path d="M9.4 2 12 4.5 9.4 7"/><text x="12" y="16" text-anchor="middle" font-size="7.4" font-weight="700" font-family="Outfit,system-ui,sans-serif" fill="currentColor" stroke="none">10</text>'),
+ left:sv(22,'<path d="M15 5l-7 7 7 7"/>'),
+ right:sv(22,'<path d="M9 5l7 7-7 7"/>'),
+ pause:sv(18,'<path d="M6.5 4.5h3.8v15H6.5zM13.7 4.5h3.8v15h-3.8z"/>',1),
+ bigplay:sv(28,'<path d="M8 4.5v15l12-7.5z"/>',1),
+ bigpause:sv(28,'<path d="M6.5 4.5h3.8v15H6.5zM13.7 4.5h3.8v15h-3.8z"/>',1),
+ spk:sv(20,'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'),
+ mute:sv(20,'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>'),
+ rep:sv(20,'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+ sun:sv(18,'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'),
+ moon:sv(18,'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+ globe:sv(14,'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>')};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const dom=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
+const label=t=>{const k=t.indexOf(". ");const l=k>0?t.slice(0,k):t;return l.length<=42?l:null};
+const isDone=i=>ST.ans[U[i].id]===U[i].check.ans;
+const isPhone=()=>D.classList.contains("ls")||!matchMedia("(min-width:900px)").matches;
+
+/* unit list: a column on desktop, an in-flow panel on phones (opened from the progress button) */
+function openList(o){B.classList.toggle("ix",o);$("pbtn").setAttribute("aria-expanded",o);if(o)$("uxh").focus({preventScroll:true})}
+function buildIndex(){
+  let h="";LESSON.groups.forEach((g,gi)=>{h+='<div class="grp">'+esc(g)+"</div>";U.forEach((u,i)=>{if(u.group===gi)h+='<button class="row'+(isDone(i)?" done":"")+'" data-i="'+i+'" '+(i===ST.i?'aria-current="true"':"")+'><span class="mk">'+(isDone(i)?"&#10003;":i+1)+"</span><span>"+esc(u.title)+"</span></button>"})});
+  $("idx").innerHTML=h;$("idx").querySelectorAll(".row").forEach(b=>b.onclick=()=>{const ph=B.classList.contains("ix");loadUnit(+b.dataset.i,true);if(ph){openList(false);toUnit()}});
+  const nd=U.filter((u,i)=>isDone(i)).length;$("prog").textContent="Checks done: "+nd+" of "+NU;
+  $("segs").innerHTML=U.map((u,i)=>'<i class="'+(isDone(i)?"done":"")+(i===ST.i?" cur":"")+'"></i>').join("");
+  $("pbl").innerHTML="All units <span>· "+(ST.i+1)+" of "+NU+"</span>";$("ucount").textContent="Unit "+(ST.i+1)+" of "+NU;
+  $("pbtn").setAttribute("aria-label","Unit "+(ST.i+1)+" of "+NU+". Checks done: "+nd+" of "+NU+". Show all units");
+}
+/* check */
+function qHTML(u,key,st){
+  const q=u.check,pick=st[key];let h='<p class="qt">'+esc(q.q)+'</p>';
+  q.opts.forEach((o,k)=>{const cls=pick===k?(k===q.ans?" right":" wrong"):"";h+='<button class="opt'+cls+'" data-k="'+k+'"'+(pick===k?' aria-pressed="true"':"")+'>'+esc(o)+"</button>"});
+  h+='<div class="fb" aria-live="polite">'+(pick!=null?esc(q.fb[pick])+(pick!==q.ans?' <span class="again">Pick another answer to try again.</span>':""):"")+"</div>";return h;
+}
+function wireQ(root,u,key,st){root.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{st[key]=+b.dataset.k;save();renderCheck();buildIndex();renderNav();const f=root.querySelector('.opt[data-k="'+b.dataset.k+'"]');if(f)f.focus({preventScroll:true})})}
+function renderCheck(){
+  const u=cu(),root=$("chk");root.innerHTML='<h3 id="chkh" tabindex="-1">Check yourself</h3><div class="q" id="q0">'+qHTML(u,u.id,ST.ans)+"</div>";
+  wireQ($("q0"),u,u.id,ST.ans);
+  if(u.id==="review"){const w=document.createElement("div");w.className="mx";w.innerHTML='<h3>Mixed checks from all units</h3>';
+    U.slice(0,NU-1).forEach((x,j)=>{const d=document.createElement("div");d.className="q";d.innerHTML=qHTML(x,"mx"+j,ST.mx);w.appendChild(d);wireQ(d,x,"mx"+j,ST.mx)});root.appendChild(w);}
+}
+function renderNav(){
+  const p=U[ST.i-1],n=U[ST.i+1],answered=ST.ans[cu().id]!=null;
+  $("bNext").hidden=!n;if(n){$("bNext").innerHTML="Next: "+esc(n.title)+" &rarr;";$("bNext").classList.toggle("ready",answered)}
+  $("bPrev").hidden=!p;if(p){$("bPrev").innerHTML="&larr; Previous";$("bPrev").setAttribute("aria-label","Previous unit: "+p.title)}
+  [["tPrev",p,"Previous unit: ","No previous unit"],["tNext",n,"Next unit: ","No next unit"]].forEach(([id,x,l,none])=>{const b=$(id);b.disabled=!x;b.setAttribute("aria-label",x?l+x.title:none);b.title=x?x.title:""});
+}
+function renderUnit(){
+  const u=cu();$("ut").textContent=u.title;
+  $("desc").textContent=u.desc;$("why").textContent=u.why;
+  $("use").innerHTML=u.use.map(s=>'<span class="pill use">'+esc(s)+"</span>").join("");$("note").textContent=u.note;
+  $("chips").innerHTML=u.sources.map(s=>'<a class="pill" href="'+esc(s[1])+'" target="_blank" rel="noopener">'+ICN.globe+esc(label(s[0])||dom(s[1]))+"</a>").join("");
+  renderCheck();renderNav();buildIndex();ST.capShown=-1;ST.endHide=false;sizeBand();
+}
+function buildSources(){
+  const m=new Map();U.forEach((u,i)=>u.sources.forEach(s=>{if(!m.has(s[1]))m.set(s[1],{t:s[0],u:[]});m.get(s[1]).u.push(i+1)}));
+  $("srcs").innerHTML=[...m.entries()].map(([url,v])=>'<li><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(v.t)+"</a> <span>· "+esc(dom(url))+" · Unit"+(v.u.length>1?"s ":" ")+v.u.join(", ")+"</span></li>").join("");
+}
+/* the caption band keeps the height of this unit's longest caption, so the page does not jump */
+function sizeBand(){const b=$("capv");if(!b.offsetWidth){b.style.minHeight="";return}
+  const cs=getComputedStyle(b),m=document.createElement("div");
+  m.style.cssText="position:absolute;visibility:hidden;left:-9999px;top:0;box-sizing:border-box;width:"+b.clientWidth+"px;padding:"+cs.padding+";font:"+cs.font+";line-height:"+cs.lineHeight+";text-align:"+cs.textAlign;
+  document.body.appendChild(m);let h=0;cu().caps.forEach(c=>{m.innerHTML='<span style="display:inline-block;max-width:72ch">'+esc(c[1])+"</span>";h=Math.max(h,m.offsetHeight)});m.remove();b.style.minHeight=h+"px"}
+/* canvas: labels scale up on narrow stages so a 16px label stays about 10 CSS px */
+const cv=$("cv"),ctx=cv.getContext("2d");
+function fit(){const dpr=window.devicePixelRatio||1,w=cv.clientWidth||960;window.TK=Math.min(1.75,Math.max(1,600/w));const W=Math.round(w*dpr),H=Math.round(w*9/16*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}ctx.setTransform(cv.width/960,0,0,cv.height/540,0,0)}
+function draw(){fit();ctx.save();ctx.fillStyle="#061817";ctx.fillRect(0,0,960,540);try{SC[cu().id](ctx,ST.at)}catch(e){console.error("scene error",e)}ctx.restore()}
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const atEnd=()=>ST.at>=cu().dur-.02;
+function ui(){
+  const u=cu(),v=Math.round(ST.at/u.dur*1000),sc=$("scr");if(+sc.value!==v||!sc.style.getPropertyValue("--p")){sc.value=v;sc.style.setProperty("--p",v/10+"%")}
+  const el=fmt(ST.at),rem="-"+fmt(Math.ceil(u.dur-ST.at-1e-3));if($("tEl").textContent!==el)$("tEl").textContent=el;if($("tRem").textContent!==rem){$("tRem").textContent=rem;sc.setAttribute("aria-valuetext",el+" of "+fmt(u.dur))}
+  const k=capIdx(ST.at);if(k!==ST.capShown){ST.capShown=k;$("cap").textContent=u.caps[k][1];$("capt").textContent=u.caps[k][1]}
+  const pl=ST.playing?"pause":"play";if($("bPlay").dataset.s!==pl){$("bPlay").dataset.s=pl;$("bPlay").innerHTML=ICN[pl];$("bPlay").setAttribute("aria-label",ST.playing?"Pause":"Play")}
+  const e=!(ST.started&&!ST.playing&&atEnd()&&!ST.endHide);if($("end").hidden!==e)$("end").hidden=e;
+}
+function finish(){ST.playing=false;stopSpeech();audio.pause()}
+function play(){
+  if(!ST.started){ST.started=true;$("ov").hidden=true}
+  const u=cu();if(atEnd()){ST.at=0;ST.spoken=-1}
+  ST.playing=true;ST.endHide=false;
+  if(useAudio()){audio.currentTime=s2a(ST.at);audio.playbackRate=ST.rate;audio.play().catch(()=>{TIM=null})}
+}
+function pause(){ if(ST.speaking&&!useAudio())ST.spoken-=1; ST.playing=false;audio.pause();stopSpeech() }
+function replay(){stopSpeech();ST.at=0;ST.spoken=-1;if(useAudio())audio.currentTime=0;play()}
+function setAt(x){
+  const u=cu();ST.at=clamp(x,0,u.dur);stopSpeech();ST.spoken=capIdx(ST.at)-1;
+  if(useAudio())audio.currentTime=s2a(ST.at);
+}
+/* skip ±10 s. With audio, move the audio and map back to scene time; with the caption clock, move the clock (speech restarts at that caption). */
+function skip(d){
+  const u=cu();
+  if(useAudio()&&isFinite(audio.duration)&&audio.duration>0){
+    const a=clamp(audio.currentTime+d,0,audio.duration);audio.currentTime=a;
+    ST.at=a>=audio.duration-.05?u.dur:clamp(a2s(a),0,u.dur);ST.spoken=capIdx(ST.at)-1;
+    if(ST.at>=u.dur&&ST.playing)finish();
+  } else setAt(ST.at+d);
+  ST.endHide=false;ui();
+}
+function setRate(r){ST.rate=r;store.set("light-lite-speed",String(r));audio.playbackRate=r;audio.defaultPlaybackRate=r;
+  const t=(r===1?"1":String(r))+"\u00d7";$("bSpd").textContent=t;$("bSpd").setAttribute("aria-label","Playback speed "+t+". Change speed");
+  if(ST.speaking&&!useAudio()){stopSpeech();ST.spoken=capIdx(ST.at)-1}}
+function loadUnit(i,auto){
+  stopSpeech();audio.pause();ST.i=clamp(i,0,NU-1);ST.at=0;ST.spoken=-1;ST.playing=false;save();
+  if(useAudio()){audio.src="audio/"+cu().id+".mp3";audio.currentTime=0}
+  renderUnit();
+  if(reduced)ST.at=cu().dur; else if(auto&&ST.started)play();
+  ui();
+}
+/* bring the new unit into view. In an iframe the frame cannot see the screen, so always ask. */
+function toUnit(){const t=D.classList.contains("ls")?$("player"):$("ut"),r=t.getBoundingClientRect();
+  if(INFRAME||r.top<0||r.top>innerHeight*.6)t.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+  $("ut").focus({preventScroll:true})}
+function frame(ts){
+  const dt=Math.min(.1,(ts-ST.last)/1000||0);ST.last=ts;const u=cu();
+  if(ST.playing){
+    if(useAudio()){ if(audio.ended){ST.at=u.dur;finish()} else if(!audio.paused||audio.currentTime>0){ST.at=Math.min(u.dur,a2s(audio.currentTime))} }
+    else{
+      let nat=ST.at+dt*ST.rate;const tts=!ST.muted&&"speechSynthesis" in window;
+      if(tts){const nx=ST.spoken+1;if(nx<u.caps.length&&nat>=u.caps[nx][0]){if(ST.speaking)nat=Math.min(nat,u.caps[nx][0]-.001);else speak(nx)}
+        if(nat>=u.dur&&ST.speaking)nat=u.dur-.001}
+      ST.at=nat;if(ST.at>=u.dur){ST.at=u.dur;finish()}
+    }
+  }
+  draw();ui();requestAnimationFrame(frame);
+}
+/* controls */
+$("bRep").innerHTML=ICN.rep;$("bBack").innerHTML=ICN.back10;$("bFwd").innerHTML=ICN.fwd10;$("tPrev").innerHTML=ICN.left;$("tNext").innerHTML=ICN.right;
+$("bBack").onclick=()=>skip(-10);$("bFwd").onclick=()=>skip(10);
+$("bSpd").onclick=()=>setRate(SPEEDS[(SPEEDS.indexOf(ST.rate)+1)%SPEEDS.length]);
+setRate(SPEEDS.includes(+store.get("light-lite-speed"))?+store.get("light-lite-speed"):1);
+const topGo=d=>{const b=$(d<0?"tPrev":"tNext");loadUnit(ST.i+d,true);if(D.classList.contains("ls"))$("player").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});if(b.disabled)$("pbtn").offsetWidth?$("pbtn").focus():$("ut").focus({preventScroll:true})};
+$("tPrev").onclick=()=>topGo(-1);$("tNext").onclick=()=>topGo(1);$("eRep").innerHTML=ICN.rep+"Replay";$("ovb").innerHTML=ICN.play+"Play with narration";
+function setMute(m){ST.muted=m;store.set("light-lite-narr",m?"off":"on");$("bMute").innerHTML=m?ICN.mute:ICN.spk;$("bMute").setAttribute("aria-pressed",m);$("bMute").setAttribute("aria-label",m?"Narration off":"Narration on");
+  stopSpeech();if(m)audio.pause();else if(ST.playing&&useAudio()){audio.currentTime=s2a(ST.at);audio.play().catch(()=>{TIM=null})} ST.spoken=capIdx(ST.at)-1}
+setMute(store.get("light-lite-narr")==="off");
+let gT=0;
+function glyph(){const g=$("glyph");g.innerHTML=ST.playing?ICN.bigplay:ICN.bigpause;g.classList.remove("on");void g.offsetWidth;g.classList.add("on");clearTimeout(gT);gT=setTimeout(()=>g.classList.remove("on"),800)}
+function toggle(){ST.playing?pause():play();glyph()}
+$("bPlay").onclick=()=>ST.playing?pause():play();
+$("bRep").onclick=replay;$("eRep").onclick=e=>{e.stopPropagation();replay()};
+$("eChk").onclick=e=>{e.stopPropagation();ST.endHide=true;$("chk").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});$("chkh").focus({preventScroll:true})};
+$("end").onclick=()=>{ST.endHide=true};
+$("bMute").onclick=()=>setMute(!ST.muted);
+$("scr").oninput=e=>setAt(+e.target.value/1000*cu().dur);
+$("ov").onclick=e=>{e.stopPropagation();play()};
+$("screen").onclick=e=>{if(e.target.closest("button")||!$("end").hidden)return;toggle()};
+$("bPrev").onclick=()=>{loadUnit(ST.i-1,true);toUnit()};$("bNext").onclick=()=>{loadUnit(ST.i+1,true);toUnit()};
+$("pbtn").onclick=()=>openList(!B.classList.contains("ix"));
+$("ixc").onclick=()=>{openList(false);$("pbtn").focus()};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&B.classList.contains("ix")){openList(false);$("pbtn").focus();return}
+  const tg=e.target.tagName;if(tg==="TEXTAREA"||tg==="INPUT"||tg==="BUTTON"||tg==="SUMMARY"||tg==="A"||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key===" "){e.preventDefault();toggle()}else if(e.key==="m"||e.key==="M")setMute(!ST.muted);
+  else if(e.key==="j"||e.key==="J")skip(-10);else if(e.key==="l"||e.key==="L")skip(10);
+  else if(e.key==="ArrowLeft"&&ST.i>0)loadUnit(ST.i-1,true);else if(e.key==="ArrowRight"&&ST.i<NU-1)loadUnit(ST.i+1,true)});
+/* theme */
+function setTheme(t){if(t)D.setAttribute("data-theme",t);else D.removeAttribute("data-theme");
+  const dark=t?t==="dark":window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;$("thL").setAttribute("aria-pressed",!dark);$("thD").setAttribute("aria-pressed",dark);
+  $("thT").innerHTML=dark?ICN.sun:ICN.moon;$("thT").setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme")}
+const pickTheme=t=>{setTheme(t);store.set("light-lite-theme",t)};
+$("thL").onclick=()=>pickTheme("light");$("thD").onclick=()=>pickTheme("dark");
+$("thT").onclick=()=>pickTheme(D.getAttribute("data-theme")==="dark"||(!D.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches)?"light":"dark");
+setTheme(store.get("light-lite-theme"));
+/* text + links */
+document.title=LESSON.title;$("ttl").textContent=LESSON.title;$("sub").textContent=LESSON.subtitle;$("ixsub").textContent=LESSON.subtitle;
+$("ic1").src=ICON;$("ic2").src=ICON;
+const HOME="https://learnpomelo.com/";$("pb1").href=HOME+UTM+"header";$("more").href=HOME+UTM+"end";$("pb3").href=HOME+UTM+"footer";
+buildSources();
+if(!isPhone())$("notes").open=true;
+let rzT=0;addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(sizeBand,120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sizeBand);
+/* start */
+fetch("audio/timings.json").then(r=>r.ok?r.json():Promise.reject()).then(j=>{TIM=j;if(!ST.playing&&ST.at===0){audio.src="audio/"+cu().id+".mp3"}}).catch(()=>{TIM=null});
+renderUnit();if(reduced){ST.at=cu().dur}
+ui();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
