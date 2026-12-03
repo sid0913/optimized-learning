@@ -116,6 +116,13 @@ layout.
   ("Back 10 seconds", "Forward 10 seconds", "Playback speed 1×. Change speed").
 - **Stage gestures and states:** tap the stage to play or pause, and show a brief play or
   pause glyph in its centre. Before the first play, a "Play with narration" overlay.
+- **Voice warning** (only when the page has no ElevenLabs audio, or `audio/timings.json`
+  fails to load): a warning box directly under the player controls, with a ⚠ icon and a
+  bold first line: "**ElevenLabs key not found.** This lesson uses your browser's
+  built-in voice, which sounds robotic. Add `ELEVENLABS_API_KEY` and
+  `ELEVENLABS_VOICE_ID` and rebuild for natural narration." Amber tint background
+  (about 12% alpha), 1px amber border, 8px radius, text in the normal text color so it
+  passes contrast in both themes, `role="status"`. It stays visible; no close button.
   When the clip ends, an end card on the stage with "Replay" and "Check yourself ↓"
   (scrolls to the check and focuses its heading). Tap the end card's backdrop to see the
   final frame. No swipe gestures.
@@ -276,13 +283,13 @@ one scene per unit.
 
 Keep a clock `at` (narration time) and derive scene time `t` from it.
 
-- **Without recorded audio** (default): play on the caption clock (`t = at`). If the
+- **Without recorded audio** (fallback): play on the caption clock (`t = at`). If the
   browser has `speechSynthesis`, speak each caption as its own utterance when its caption
   time comes; when an utterance runs past the next caption time, hold the clock until it
   ends. So the scene always waits for the voice. Pick an English voice; rate = the chosen speed.
-  Cancel speech on pause, scrub, unit change and mute.
-- **With ElevenLabs audio** (only if the user has a key and the host can reach
-  `api.elevenlabs.io`; see step 5): set `at = audio.currentTime` and map it piecewise-
+  Cancel speech on pause, scrub, unit change and mute. With this voice, show the
+  **voice warning** (see Page layout), so nobody takes it for the intended narration.
+- **With ElevenLabs audio** (the default; see step 5): set `at = audio.currentTime` and map it piecewise-
   linearly: caption i's scene span `[cap_i, cap_i+1]` stretches over its audio span
   `[start_i, start_i+1]`; the last span runs from the last start to `end + 0.8` and maps to
   the scene end.
@@ -320,10 +327,13 @@ Keep a clock `at` (narration time) and derive scene time `t` from it.
 4. Check that every unit has 4–6 captions with strictly increasing times, every source is
    https, and the page contains `</script` only where a script really ends.
 
-## 5. Optional: ElevenLabs narration
+## 5. ElevenLabs narration
 
-Only if the user wants it and has `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` in the
-environment or in an env file they name. Never print, echo or paste the key.
+Always try this step. Read `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` from the
+environment or from an env file the user named, without printing them (for example
+`[ -n "$ELEVENLABS_API_KEY" ] && echo set`). Never print, echo or paste the key. If they
+are not found, skip this step: the page keeps the browser voice and shows the voice
+warning.
 
 1. Count the characters (per unit: `"<title>. "` + captions joined by spaces) and tell the
    user the total before you spend credit.
@@ -336,7 +346,8 @@ environment or in an env file they name. Never print, echo or paste the key.
    `starts[0] = 0`.
 3. The page loads `audio/timings.json` with fetch; if it fails, use the browser voice.
 4. If the network blocks ElevenLabs, say so and keep the browser voice. Do not try to get
-   around the block.
+   around the block. Give the user the script so they can run it on their own computer
+   and add the `audio/` folder next to `index.html`.
 
 ## 6. Deliver
 
@@ -344,4 +355,6 @@ environment or in an env file they name. Never print, echo or paste the key.
   files if you made them). Use relative `audio/...` paths.
 - Otherwise give the user `index.html` (and a zip with `audio/` if you made audio).
 - Reply in 2–4 sentences: what the page teaches, which voice it uses, and anything you did
-  not check (for example links or audio you could not test).
+  not check (for example links or audio you could not test). If it uses the browser
+  voice, say that this is the robotic fallback, not the intended narration, and that an
+  ElevenLabs env file gives the natural voice on a re-run (only the audio is redone).

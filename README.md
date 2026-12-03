@@ -91,7 +91,7 @@ page (an Artifact in Claude) that teaches the topic in short units.
 | Part of each unit | What it is |
 | --- | --- |
 | Scene | A 3Blue1Brown-style canvas animation. Strokes draw themselves; every element carries meaning. |
-| Narration | The browser's built-in voice by default, or ElevenLabs. The scene follows each sentence. |
+| Narration | ElevenLabs. Without a key, the browser's built-in voice, with a warning on the page. The scene follows each sentence. |
 | Notes | Description, a "Why?" prompt, "use it for", and a Note box, in ASD-STE100 English. |
 | Check | A recall question with plausible wrong answers. Feedback says why, never shames. |
 
@@ -148,9 +148,9 @@ and the rules that keep them good:
   skills, or paste `SKILL.md` and ask for a lesson. You get one HTML page to open in a
   browser.
 
-## ElevenLabs voice (optional)
+## ElevenLabs voice
 
-For a studio voice instead of browser speech, put these in an env file outside any repo
+Lessons are meant to be narrated with ElevenLabs. Put these in an env file outside any repo
 and tell the agent where it is:
 
 ```
@@ -158,8 +158,10 @@ ELEVENLABS_API_KEY=...
 ELEVENLABS_VOICE_ID=...
 ```
 
-Some hosts (for example ChatGPT's container) block api.elevenlabs.io. The page then keeps
-the browser voice. To play a lesson with audio files, serve its folder from a local web
+Without a key, the page falls back to the browser's built-in voice, which sounds robotic, and
+shows a warning under the player: "ElevenLabs key not found." Add the key and rebuild to
+remove it. Some hosts (for example ChatGPT's container) block api.elevenlabs.io. The page
+then keeps the browser voice and the warning. To play a lesson with audio files, serve its folder from a local web
 server; opened as a file, the browser blocks `audio/timings.json`.
 
 ## Layout
